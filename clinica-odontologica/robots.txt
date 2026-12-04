@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lume-odontologia-two.vercel.app/sitemap.xml

@@ -253,5 +253,61 @@
   $$('[data-close]', dlg).forEach(b => b.addEventListener('click', () => dlg.close ? dlg.close() : dlg.removeAttribute('open')));
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
+
+  /* Barra de progresso de leitura */
+  const bar = $('.progress');
+  const onProg = () => {
+    const h = document.documentElement.scrollHeight - innerHeight;
+    bar.style.setProperty('--p', h > 0 ? (scrollY / h).toFixed(4) : 0);
+  };
+  addEventListener('scroll', onProg, {passive: true}); onProg();
+
+  /* Inclinação 3D nos cards (somente mouse/trackpad) */
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (fine && !still) {
+    $$('.card, .pro, .diff, .ph').forEach(el => {
+      el.classList.add('tilt');
+      const max = el.classList.contains('ph') ? 5 : 8;
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        el.classList.add('is-tilting');
+        el.style.setProperty('--ry', ((x - .5) * max * 2).toFixed(2) + 'deg');
+        el.style.setProperty('--rx', ((.5 - y) * max * 2).toFixed(2) + 'deg');
+        el.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+        el.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+      });
+      el.addEventListener('pointerleave', () => {
+        el.classList.remove('is-tilting');
+        el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg');
+      });
+    });
+    /* Botões magnéticos */
+    $$('.btn--primary').forEach(b => {
+      b.addEventListener('pointermove', e => {
+        const r = b.getBoundingClientRect();
+        b.style.translate = `${((e.clientX - r.left) / r.width - .5) * 8}px ${((e.clientY - r.top) / r.height - .5) * 6}px`;
+      });
+      b.addEventListener('pointerleave', () => { b.style.translate = ''; });
+    });
+  }
+
+  /* Contadores animados */
+  const counters = new IntersectionObserver(entries => entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    counters.unobserve(en.target);
+    const el = en.target, to = +el.dataset.count, from = +(el.dataset.from || 0);
+    if (still) { el.textContent = to; return; }
+    const t0 = performance.now(), dur = 1600;
+    const tick = now => {
+      const k = Math.min(1, (now - t0) / dur), ease = 1 - (1 - k) ** 4;
+      el.textContent = Math.round(from + (to - from) * ease);
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }), {threshold: .6});
+  $$('[data-count]').forEach(el => counters.observe(el));
+
   $('#year').textContent = new Date().getFullYear();
 }

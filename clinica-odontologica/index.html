@@ -11,13 +11,19 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Lume Odontologia · Seu sorriso merece cuidado especializado">
 <meta property="og:description" content="Clínica odontológica com especialistas, tecnologia e atendimento acolhedor. Agende uma avaliação.">
-<meta property="og:image" content="img/hero.webp">
+<meta property="og:image" content="https://lume-odontologia-two.vercel.app/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://lume-odontologia-two.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://lume-odontologia-two.vercel.app/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230b2545'/%3E%3Cpath d='M12 13c2.5-3 6-2 8 0 2-2 5.5-3 8 0 2.4 2.9 1.2 7-.6 10.6L25 31c-.8 1.6-2.8 1.3-3-.4L21 25c-.2-1.4-1.8-1.4-2 0l-1 5.6c-.2 1.7-2.2 2-3 .4l-2.4-7.4C10.8 20 9.6 15.9 12 13Z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/hero.webp" media="(min-width: 760px)">
-<link rel="preload" as="image" href="img/hero-sm.webp" media="(max-width: 759px)">
+<link rel="preload" as="image" href="img/hero-blur.webp">
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
+<link rel="modulepreload" href="js/vendor/three.module.min.js">
 <link rel="stylesheet" href="css/styles.css">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">
@@ -37,6 +43,7 @@
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<div class="progress" aria-hidden="true"></div>
 
 <header class="header" id="topo">
   <div class="wrap header__in">
@@ -66,31 +73,30 @@
 
 <!-- HERO -->
 <section class="hero" id="inicio" aria-labelledby="hero-t">
-  <picture class="hero__bg">
-    <source media="(min-width: 760px)" srcset="img/hero.webp">
-    <img src="img/hero-sm.webp" alt="Consultório odontológico moderno, claro e organizado" width="900" height="1000" fetchpriority="high">
-  </picture>
+  <div class="hero__bg" aria-hidden="true"><img src="img/hero-blur.webp" alt="" width="1200" height="733" fetchpriority="high"></div>
   <div class="hero__veil" aria-hidden="true"></div>
   <div class="wrap hero__in">
     <div class="hero__copy">
-      <p class="kicker anim" style="--d:0">Odontologia integrada · São Paulo</p>
+      <p class="kicker anim" style="--d:0">Clínica odontológica integrada</p>
       <h1 id="hero-t" class="anim" style="--d:1">Seu sorriso merece cuidado especializado.</h1>
-      <p class="hero__sub anim" style="--d:2">Atendimento humanizado do primeiro contato ao fim do tratamento: escuta atenta, explicações claras e um plano feito para você, no seu tempo.</p>
-      <div class="hero__btns anim" style="--d:3">
-        <a class="btn btn--primary btn--lg" href="#agendamento">Agende uma avaliação</a>
-        <a class="btn btn--ghost btn--lg" href="#clinica">Conheça a clínica</a>
-      </div>
-      <ul class="hero__facts anim" style="--d:4">
-        <li><strong>8</strong><span>especialidades em um só lugar</span></li>
-        <li><strong>Seg a sáb</strong><span>horários estendidos</span></li>
-      </ul>
+      <p class="hero__sub anim" style="--d:2">Escuta atenta, explicações claras e um plano feito para você, com tecnologia de planejamento digital e todo o tempo que o seu cuidado pede.</p>
     </div>
-    <div class="hero__chips" aria-hidden="true">
-      <div class="chip chip--a"><span class="chip__ic"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span><b>Precisão</b><small>Planejamento digital</small></div>
-      <div class="chip chip--b"><span class="chip__ic"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>Acolhimento</b><small>Escuta sem pressa</small></div>
+    <div class="hero__stage" aria-hidden="true">
+      <div class="hero__fallback"><img src="img/hero-sm.webp" alt="" width="900" height="1000"></div>
+      <div class="hero__canvas" id="tooth3d"></div>
+      <div class="chip chip--a anim" style="--d:5"><span class="chip__ic"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span><b>Precisão</b><small>Planejamento digital</small></div>
+      <div class="chip chip--b anim" style="--d:6"><span class="chip__ic"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>Acolhimento</b><small>Escuta sem pressa</small></div>
     </div>
+    <div class="hero__btns anim" style="--d:3">
+      <a class="btn btn--primary btn--lg" href="#agendamento">Agende uma avaliação</a>
+      <a class="btn btn--ghost btn--lg" href="#clinica">Conheça a clínica</a>
+    </div>
+    <ul class="hero__facts anim" style="--d:4">
+      <li><strong data-count="8">8</strong><span>especialidades integradas</span></li>
+      <li><strong>Desde <span data-count="2009" data-from="1990">2009</span></strong><span>cuidando de famílias</span></li>
+    </ul>
+    <a class="hero__scroll" href="#clinica" aria-label="Rolar para A Clínica"><span></span></a>
   </div>
-  <a class="hero__scroll" href="#clinica" aria-label="Rolar para A Clínica"><span></span></a>
 </section>
 
 <!-- SOBRE -->
@@ -375,5 +381,6 @@
 </dialog>
 
 <script src="js/main.js" defer></script>
+<script type="module" src="js/tooth3d.js"></script>
 </body>
 </html>
