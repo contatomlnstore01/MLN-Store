@@ -1,0 +1,1 @@
+Reservado para imagens de flores futuras. As flores atuais são SVG feitas em código (src/components/Flower).

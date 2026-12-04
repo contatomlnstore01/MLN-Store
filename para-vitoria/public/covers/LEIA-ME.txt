@@ -1,0 +1,3 @@
+Capas quadradas (~600x600, jpg), com os nomes:
+  always-been-you.jpg, let-the-world-burn.jpg, give-me-your-love.jpg, legendary-lovers.jpg
+Sem elas, o player mostra uma capa vinho com um ícone.

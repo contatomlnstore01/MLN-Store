@@ -1,0 +1,1 @@
+Fotos opcionais da linha do tempo (ex.: /images/praia.jpg em src/data/personalizacao.ts).

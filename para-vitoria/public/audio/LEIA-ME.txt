@@ -1,0 +1,11 @@
+Coloque aqui os arquivos de música (mp3), com estes nomes exatos:
+
+  always-been-you.mp3      (Chris Grey)
+  let-the-world-burn.mp3   (Chris Grey)
+  give-me-your-love.mp3    (Chris Grey)
+  legendary-lovers.mp3     (Katy Perry)
+
+Use apenas arquivos que você tem autorização para usar (comprados/licenciados).
+Não extraia músicas de plataformas de streaming.
+Sem os arquivos, o site funciona normalmente e o player avisa que faltam.
+Para mudar nomes ou ordem, edite src/data/playlist.ts.
