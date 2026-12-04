@@ -5,11 +5,13 @@
   'use strict';
 
   /* ---------- Configuração ----------
-     Troque o número abaixo (DDI + DDD + número, só dígitos).
-     Todos os botões com [data-wa] usam este número e a
-     mensagem definida no próprio atributo data-wa. */
+     Coloque o número da empresa abaixo (DDI + DDD + número,
+     só dígitos, ex.: '5511999999999'). Todos os botões com
+     [data-wa] usam este número e a mensagem do atributo data-wa.
+     Vazio = o WhatsApp abre com a mensagem pronta para o
+     visitante escolher o contato (modo demonstração). */
   const CONFIG = {
-    whatsapp: '5511977062260',
+    whatsapp: '',
     hours: { // 0 = domingo ... 6 = sábado  →  [abre, fecha] em horas
       1: [8, 18], 2: [8, 18], 3: [8, 18], 4: [8, 18], 5: [8, 18], 6: [8, 14]
     }
