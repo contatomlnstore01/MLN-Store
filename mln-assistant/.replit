@@ -1,0 +1,13 @@
+run = "npm start"
+modules = ["nodejs-22", "postgresql-16"]
+
+[deployment]
+run = ["sh", "-c", "npm start"]
+deploymentTarget = "reservedvm"
+
+[[ports]]
+localPort = 3000
+externalPort = 80
+
+[env]
+PORT = "3000"

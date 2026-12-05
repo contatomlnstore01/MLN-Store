@@ -1,0 +1,15 @@
+# Execução local completa (bot + PostgreSQL): docker compose up -d
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: mln, POSTGRES_PASSWORD: mln, POSTGRES_DB: mln }
+    volumes: [ "pgdata:/var/lib/postgresql/data" ]
+    restart: always
+  bot:
+    build: .
+    env_file: .env
+    environment: { DATABASE_URL: "postgres://mln:mln@db:5432/mln" }
+    depends_on: [ db ]
+    restart: always
+volumes:
+  pgdata:
