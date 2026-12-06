@@ -33,9 +33,11 @@ export function createDryerScene(canvas, opts = {}) {
   };
 
   /* ---------------------------------------------------------------- Render */
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Q.dpr);
-  renderer.setClearColor(new THREE.Color(cores.fundo || "#0b0a0b"), 1);
+  renderer.setClearColor(0x000000, 0);
+  // Luz aditiva que soma cor sem alterar a transparência do canvas
+  const ADD = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -68,12 +70,12 @@ export function createDryerScene(canvas, opts = {}) {
 
   /* ------------------------------------------------------- Brilho de fundo */
   const glowMat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    transparent: true, depthWrite: false, ...ADD,
     uniforms: { uColA: { value: C.rose }, uColB: { value: C.champ }, uI: { value: 0.0 } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
     fragmentShader: `varying vec2 vUv; uniform vec3 uColA; uniform vec3 uColB; uniform float uI;
       void main(){ float d = length(vUv - .5) * 2.; float a = pow(max(0., 1. - d), 2.2);
-      vec3 c = mix(uColB, uColA, smoothstep(0., .9, d)); gl_FragColor = vec4(c * a * uI, 1.);
+      vec3 c = mix(uColB, uColA, smoothstep(0., .9, d)); gl_FragColor = vec4(c * a * uI, 0.);
       #include <colorspace_fragment>
       }`,
   });
@@ -292,7 +294,7 @@ export function createDryerScene(canvas, opts = {}) {
   pGeo.setAttribute("aAge", new THREE.BufferAttribute(pAge, 1).setUsage(THREE.DynamicDrawUsage));
   pGeo.setAttribute("aSeed", new THREE.BufferAttribute(pSeed, 1));
   const pMat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    transparent: true, depthWrite: false, ...ADD,
     uniforms: { uDpr: { value: Q.dpr }, uColA: { value: C.champ }, uColB: { value: C.rose }, uPower: { value: 1 } },
     vertexShader: `attribute float aAge; attribute float aSeed; uniform float uDpr; varying float vA; varying float vSeed;
       void main(){ vec4 mv = modelViewMatrix * vec4(position,1.); gl_Position = projectionMatrix * mv;
@@ -303,7 +305,7 @@ export function createDryerScene(canvas, opts = {}) {
     fragmentShader: `uniform vec3 uColA; uniform vec3 uColB; uniform float uPower; varying float vA; varying float vSeed;
       void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, 0., d); a *= a * vA * uPower;
         vec3 c = mix(uColA, uColB, fract(vSeed * 7.3)); c = mix(c, vec3(1.), .35);
-        gl_FragColor = vec4(c * a, a);
+        gl_FragColor = vec4(c * a * a, a);
         #include <colorspace_fragment>
       }`,
   });
@@ -313,12 +315,12 @@ export function createDryerScene(canvas, opts = {}) {
 
   /* ========================================================= ONDAS DE AR */
   const waveMat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    transparent: true, depthWrite: false, ...ADD, side: THREE.DoubleSide,
     uniforms: { uA: { value: 0 }, uCol: { value: C.champ } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
     fragmentShader: `varying vec2 vUv; uniform float uA; uniform vec3 uCol;
       void main(){ float d = length(vUv - .5) * 2.; float r = smoothstep(.16, 0., abs(d - .78)) * .9 + smoothstep(.5, 0., abs(d - .6)) * .15;
-        float a = r * uA; gl_FragColor = vec4(uCol * a, a);
+        float a = r * uA; gl_FragColor = vec4(uCol * a * a * 1.6, a);
         #include <colorspace_fragment>
       }`,
   });
@@ -380,6 +382,69 @@ export function createDryerScene(canvas, opts = {}) {
   hair.renderOrder = 2;
   scene.add(hair);
 
+  /* ================================================================ PENTE */
+  // Pente metálico que desce pelas mechas: separa os fios entre os dentes,
+  // alinha o que já foi penteado e puxa as pontas, em ciclos contínuos.
+  const CB = { active: false, x: 0, y: 0, z: -0.2, vy: 0, halfW: 0.6, sp: 0.07, sumX: 0, sumZ: 0, n: 0, prevY: null };
+  const comb = (() => {
+    const W = 1.0, H = 0.13, TL = 0.24, N = 17, tw = 0.026, r = 0.05, sp = W / N;
+    const sh = new THREE.Shape();
+    sh.moveTo(-W / 2, 0);
+    sh.lineTo(-W / 2, H - r); sh.quadraticCurveTo(-W / 2, H, -W / 2 + r, H);
+    sh.lineTo(W / 2 - r, H); sh.quadraticCurveTo(W / 2, H, W / 2, H - r);
+    sh.lineTo(W / 2, 0);
+    for (let k = N - 1; k >= 0; k--) {
+      const cx = -W / 2 + sp * (k + 0.5);
+      const len = TL * (k === 0 || k === N - 1 ? 0.8 : 1);
+      sh.lineTo(cx + tw / 2, 0);
+      sh.lineTo(cx + tw * 0.35, -len + tw / 2);
+      sh.quadraticCurveTo(cx, -len - tw * 0.3, cx - tw * 0.35, -len + tw / 2);
+      sh.lineTo(cx - tw / 2, 0);
+    }
+    sh.lineTo(-W / 2, 0);
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.028, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.006, bevelSegments: 2, curveSegments: 6 });
+    geo.translate(0, -0.02, -0.014);
+    const mat = new THREE.MeshPhysicalMaterial({ color: C.rose.clone().lerp(C.champ, 0.35), metalness: 0.95, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.7 });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.visible = false;
+    scene.add(mesh);
+    return { mesh, W, N };
+  })();
+
+  function stepComb(dt, t, ik) {
+    const sc = L.combScale;
+    const per = reduced ? 9 : 5.4, stroke = 0.6, start = 1.4;
+    comb.mesh.visible = t > start;
+    if (t <= start) { CB.active = false; return; }
+    const ph = ((t - start) / per) % 1;
+    const yTop = Math.min(L.hairTop - 0.4, L.halfH - 0.3);
+    const yBot = L.hairTop - L.hairLen * 1.05 - 0.15;
+    let y, zOff, act;
+    if (ph < stroke) {
+      const u = ph / stroke, e = u * u * (3 - 2 * u);
+      y = lerp(yTop, yBot, e); zOff = 0; act = true;
+    } else {
+      const u = (ph - stroke) / (1 - stroke), e = u * u * (3 - 2 * u);
+      y = lerp(yBot, yTop, e); zOff = Math.sin(u * Math.PI) * 1.2; act = false;
+    }
+    // Acompanha a posição real das mechas na altura do pente
+    const tx = CB.n > 0 ? CB.sumX / CB.n : L.hairX, tz = CB.n > 0 ? CB.sumZ / CB.n : -0.2;
+    CB.x += (tx - CB.x) * damp(act ? 3 : 1.5, dt);
+    CB.z += (tz - CB.z) * damp(2, dt);
+    CB.vy = CB.prevY === null ? 0 : (y - CB.prevY) / Math.max(dt, 1e-3);
+    CB.prevY = y;
+    CB.y = y - 0.12 * sc;
+    CB.active = act && ik > 0.9;
+    CB.halfW = (comb.W / 2) * sc;
+    CB.sp = (comb.W / comb.N) * sc;
+    const m = comb.mesh;
+    const lim = Math.max(0, L.halfW - CB.halfW - 0.08);
+    CB.x = clamp(CB.x, -lim, lim);
+    m.position.set(CB.x, y, CB.z + 0.2 * sc + zOff * sc);
+    m.rotation.set(1.0 + (act ? 0 : 0.35), Math.sin(t * 1.3) * 0.08, Math.sin(t * 0.9) * 0.05 + (act ? 0 : 0.22));
+    m.scale.setScalar(sc * ik);
+  }
+
   /* ============================================================== LAYOUT */
   // Composição muda conforme a proporção da tela (desktop x celular)
   const L = {};
@@ -401,13 +466,13 @@ export function createDryerScene(canvas, opts = {}) {
       L.dryerA = new THREE.Vector3(halfW * 0.6, -0.55, 0.4);
       L.dryerMid = new THREE.Vector3(halfW * 0.42, -0.15, 1.6);
       L.dryerB = new THREE.Vector3(halfW * 0.55, -1.25, 0.6);
-      L.hairX = halfW * 0.16; L.hairTop = halfH + 0.4; L.hairLen = halfH * 1.45; L.hairSpread = 1.25; L.wind = 1;
+      L.hairX = halfW * 0.16; L.hairTop = halfH + 0.4; L.hairLen = halfH * 1.45; L.hairSpread = 1.25; L.wind = 1; L.combScale = 1.35;
     } else {
       L.scale = clamp(halfW / 3, 0.38, 0.55);
       L.dryerA = new THREE.Vector3(halfW * 0.42, halfH * 0.36, 0.4);
       L.dryerMid = new THREE.Vector3(halfW * 0.15, halfH * 0.42, 1.3);
       L.dryerB = new THREE.Vector3(halfW * 0.3, halfH * 0.3, 0.6);
-      L.hairX = -halfW * 0.32; L.hairTop = halfH + 0.3; L.hairLen = halfH * 1.05; L.hairSpread = halfW * 0.6; L.wind = 0.55;
+      L.hairX = -halfW * 0.32; L.hairTop = halfH + 0.3; L.hairLen = halfH * 1.05; L.hairSpread = halfW * 0.6; L.wind = 0.55; L.combScale = 0.8;
     }
     glow.scale.set(halfH * 2.6, halfH * 2.6, 1);
     initHair();
@@ -497,6 +562,21 @@ export function createDryerScene(canvas, opts = {}) {
         hp[k + 1] += (y - hq[k + 1]) * 0.965 + (wv.y + g) * dd;
         hp[k + 2] += (z - hq[k + 2]) * 0.965 + (wv.z + sway * 0.4) * dd;
         hq[k] = x; hq[k + 1] = y; hq[k + 2] = z;
+        const cx = hp[k] - CB.x, cy = hp[k + 1] - CB.y;
+        if (cy > -0.3 && cy < 0.3) { CB.sumX += hp[k]; CB.sumZ += hp[k + 2]; CB.n++; }
+        if (CB.active && Math.abs(cx) < CB.halfW && Math.abs(hp[k + 2] - CB.z) < 0.75) {
+          if (cy > 0 && cy < 0.75) {
+            // trecho já penteado: os fios se acomodam nos vãos entre os dentes
+            const gap = CB.x + (Math.floor(cx / CB.sp) + 0.5) * CB.sp;
+            const f = 0.14 * (1 - cy / 0.75);
+            hp[k] += (gap - hp[k]) * f;
+            hp[k + 2] += (CB.z - hp[k + 2]) * f * 0.6;
+          } else if (cy <= 0 && cy > -0.12) {
+            // os dentes empurram o fio para baixo, deixando-o esticado
+            hp[k + 1] = CB.y - 0.12;
+            hq[k + 1] = hp[k + 1] - CB.vy * dt;
+          }
+        }
       }
       hp[base] = anchors[s * 3]; hp[base + 1] = anchors[s * 3 + 1]; hp[base + 2] = anchors[s * 3 + 2];
       // restrições de comprimento e rigidez
@@ -681,6 +761,8 @@ export function createDryerScene(canvas, opts = {}) {
 
     // Física das mechas em passos fixos (estável em qualquer taxa de quadros)
     if (!settled) { for (let i = 0; i < 90; i++) stepHair(1 / 60, i / 60); settled = true; }
+    stepComb(dtRaw, t, ik);
+    CB.sumX = CB.sumZ = CB.n = 0;
     const sub = dt > 1 / 45 ? 2 : 1;
     for (let i = 0; i < sub; i++) stepHair(Math.min(dt / sub, 1 / 50), t);
     buildHairMesh();

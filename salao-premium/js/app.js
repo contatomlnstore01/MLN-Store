@@ -126,9 +126,34 @@ function renderHero() {
   $("[data-hero-eyebrow]").textContent = [m.segmento, m.cidade].filter(Boolean).join(" · ") || m.nome;
   $("[data-hero-title]").innerHTML = rich(h.titulo || m.nome);
   $("[data-hero-sub]").innerHTML = rich(h.subtitulo || "");
-  if (h.imagemFallback) $("[data-hero-fallback]").style.backgroundImage = `url("${asset(h.imagemFallback)}")`;
+  setupHeroSlides([...(h.imagens || []), h.imagemFallback].filter(has));
   const words = (h.frases || []).slice(0, 4);
   $("[data-hero-words]").innerHTML = words.map(w => `<li>${esc(w)}</li>`).join("");
+}
+
+/* Imagens de fundo do hero (troca automática a cada 7 s) */
+function setupHeroSlides(list) {
+  const box = $("[data-hero-slides]");
+  list = [...new Set(list)].slice(0, 6);
+  if (!list.length) return;
+  box.innerHTML = list.map((src, i) => `<div class="slide${i ? "" : " on"}" style="background-image:url('${esc(asset(src))}')"></div>`).join("");
+  if (list.length < 2) return;
+  const slides = $$(".slide", box);
+  const dots = document.createElement("div");
+  dots.className = "hero-dots";
+  dots.innerHTML = list.map((_, i) => `<button aria-label="Imagem ${i + 1}" class="${i ? "" : "on"}"></button>`).join("");
+  $(".hero-sticky").append(dots);
+  const btns = $$("button", dots);
+  let cur = 0, timer;
+  const go = n => {
+    slides[cur].classList.remove("on"); btns[cur].classList.remove("on");
+    cur = (n + slides.length) % slides.length;
+    slides[cur].classList.add("on"); btns[cur].classList.add("on");
+    clearInterval(timer);
+    timer = setInterval(() => { if (!document.hidden && scrollY < innerHeight * 3) go(cur + 1); }, 7000);
+  };
+  btns.forEach((b, i) => b.addEventListener("click", () => go(i)));
+  go(0);
 }
 
 function renderAbout() {

@@ -44,7 +44,8 @@ export default {
   hero: {
     titulo: "A arte de <em>revelar</em> a sua melhor versão",
     subtitulo: "Cabelo, cor e cuidado em um espaço pensado para você desacelerar.",
-    imagemFallback: "fotos/espaco-2.webp", // exibida se o 3D estiver indisponível
+    // Imagens de fundo do hero (alternam automaticamente). Fotos horizontais, 1600 a 2000 px.
+    imagens: ["fotos/hero-01.webp", "fotos/hero-02.webp", "fotos/hero-03.webp", "fotos/hero-04.webp"],
     frases: ["Corte", "Cor", "Cuidado"],   // palavras que aparecem durante a rolagem
   },
 

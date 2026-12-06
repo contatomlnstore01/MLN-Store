@@ -3,7 +3,8 @@
 Site de demonstração com um **secador profissional em 3D** (Three.js) no hero, feito para ser personalizado rapidamente para cada salão prospectado.
 
 - Preto, rosé, champagne e detalhes metálicos (paleta 100% configurável)
-- Secador 3D procedural: flutua, gira, inclina-se, sopra partículas e ondas de ar, movimenta mechas de cabelo com física, acompanha o cursor/toque e reage à rolagem. O nome do salão aparece gravado no corpo do secador.
+- Hero com imagens de fundo que se alternam (transição suave com aproximação lenta).
+- Secador 3D procedural: flutua, gira, inclina-se, sopra partículas e ondas de ar, movimenta mechas de cabelo com física enquanto um pente metálico as penteia, acompanha o cursor/toque e reage à rolagem. O nome do salão aparece gravado no corpo do secador.
 - Seções: hero, o salão, serviços, galeria (com lightbox), profissionais, depoimentos, agendamento pelo WhatsApp, localização com mapa, redes sociais e rodapé.
 - Site estático: HTML, CSS e JS, sem etapa de compilação para rodar.
 
@@ -45,7 +46,7 @@ Publique **somente a pasta `dist/<slug>/`** (por exemplo, como um projeto própr
 | Logotipo | `marca.logo` (SVG/PNG com fundo transparente; vazio = logotipo tipográfico com monograma) |
 | Paleta de cores | `cores` (fundo, rosé, champagne, metal, cor do secador e das mechas) |
 | Tipografia | `fontes.titulos`, `fontes.texto` (nomes do Google Fonts) |
-| Fotografias | `hero.imagemFallback`, `sobre.imagens`, `servicos[].imagem`, `galeria`, `profissionais[].foto` |
+| Fotografias | `hero.imagens` (fundo do hero, alternam sozinhas), `sobre.imagens`, `servicos[].imagem`, `galeria`, `profissionais[].foto` |
 | Serviços e descrições | `servicos` (preço e duração são opcionais) |
 | WhatsApp | `contato.whatsapp` (só números com DDI e DDD, ex.: `5511999999999`) |
 | Instagram e outras redes | `redes.instagram`, `redes.facebook`, `redes.tiktok` |
@@ -72,4 +73,4 @@ As fotos de `clientes/exemplo/fotos/` são ilustrativas (Unsplash, licença livr
 - A resolução baixa automaticamente se a taxa de quadros cair.
 - A animação pausa quando o hero sai da tela ou a aba fica oculta.
 - `prefers-reduced-motion`: movimento mais lento e contido.
-- Sem WebGL: o hero exibe a foto definida em `hero.imagemFallback`.
+- Sem WebGL: o hero mantém as imagens de fundo, sem o 3D.
