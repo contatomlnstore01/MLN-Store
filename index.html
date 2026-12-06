@@ -70,6 +70,8 @@ h2{font:400 clamp(34px,4.6vw,56px)/1.05 var(--serif)}
 .contact{border-top:1px solid var(--line);text-align:center}
 .contact h2{max-width:18ch;margin:0 auto}
 .contact .cta{justify-content:center}
+footer a{text-decoration:underline;text-underline-offset:3px}
+footer a:hover{color:var(--ink)}
 footer{padding:32px 0;color:var(--mute);font-size:13px;border-top:1px solid var(--line);text-align:center}
 
 .rv{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s ease}
@@ -203,15 +205,17 @@ footer{padding:32px 0;color:var(--mute);font-size:13px;border-top:1px solid var(
 <section class="contact" id="contato">
   <div class="wrap">
     <h2 class="rv">Vamos conversar?</h2>
-    <p class="sub rv" style="margin:16px auto 0">Respondo rápido por e-mail ou WhatsApp.</p>
+    <p class="sub rv" style="margin:16px auto 0">Respondo rápido por e-mail ou WhatsApp. Também estamos no Instagram e no TikTok.</p>
     <div class="cta rv">
       <a class="btn primary" href="mailto:contato.mlnstore@gmail.com">contato.mlnstore@gmail.com</a>
       <a class="btn" href="https://wa.me/5511977062260" target="_blank" rel="noopener">WhatsApp (11) 97706-2260</a>
+      <a class="btn" href="https://www.instagram.com/mln_digital" target="_blank" rel="noopener">Instagram @mln_digital</a>
+      <a class="btn" href="https://www.tiktok.com/@mln.digital0" target="_blank" rel="noopener">TikTok @mln.digital0</a>
     </div>
   </div>
 </section>
 
-<footer>Pedro Henrique · MLN Store · São Paulo</footer>
+<footer>Pedro Henrique · MLN Store · São Paulo<br><a href="https://www.instagram.com/mln_digital" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@mln.digital0" target="_blank" rel="noopener">TikTok</a></footer>
 
 <script>
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
