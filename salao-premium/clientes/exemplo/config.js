@@ -13,8 +13,8 @@
 export default {
   /* Identidade ------------------------------------------------------------ */
   marca: {
-    nome: "Seu Salão",            // nome exibido no site
-    nomeCurto: "Seu Salão",       // usado no cabeçalho em telas pequenas
+    nome: "Salão Prévia",          // nome exibido no site
+    nomeCurto: "Salão Prévia",       // usado no cabeçalho em telas pequenas
     logo: "",                     // ex.: "logo.svg" (fundo transparente). Vazio = logotipo tipográfico
     logoClaro: true,              // true se a logo for clara (para fundo escuro)
     segmento: "Salão de beleza",  // ex.: "Salão de beleza", "Studio de cabelo", "Espaço de beleza"
