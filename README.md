@@ -8,3 +8,7 @@ Site estático (HTML + CSS) com os projetos:
 - **Atelier Barber**: https://atelier-barber-gold.vercel.app
 
 Para editar, abra `index.html`. As capturas de tela ficam em `assets/`.
+
+## Template de prévias para salões
+
+A pasta [`salao-premium/`](salao-premium/) contém o template premium de prévias comerciais para salões de beleza (com secador 3D em Three.js). Veja [`salao-premium/README.md`](salao-premium/README.md).
